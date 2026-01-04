@@ -1,5 +1,6 @@
 import Header from "@/components/common/Header";
 import { DM_Sans, Sora } from "next/font/google";
+import { notFound } from "next/navigation";
 import "../globals.css";
 import { getDictionary } from "./disctionaries";
 
@@ -20,8 +21,20 @@ export const metadata = {
   description: "Powered By Dev News",
 };
 
+// Generate static params for valid languages
+export async function generateStaticParams() {
+  return [{ lang: "en" }, { lang: "bn" }];
+}
+
 export default async function RootLayout({ children, params }) {
   const { lang } = await params;
+
+  // Validate language
+  const validLangs = ["en", "bn"];
+  if (!validLangs.includes(lang)) {
+    notFound();
+  }
+
   const dictionary = await getDictionary(lang);
 
   return (
@@ -54,6 +67,7 @@ export default async function RootLayout({ children, params }) {
             {children}
           </div>
         </div>
+        <div id="modal-root-content" />
       </body>
     </html>
   );
